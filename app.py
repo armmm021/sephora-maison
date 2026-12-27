@@ -26,9 +26,29 @@ PRODUCTS = [
     {"id": 7, "brand": "Kérastase", "name": "Première Repairing Bath", "category": "Hair", "price": 42.0, "shade": "#D2C8B8", "shades": ["#D2C8B8"], "desc": "Decalcifying shampoo that restores strength and mirror shine."},
 ]
 
-# In-memory bag state
+# In-memory bag & staff state
 BAG: Dict[int, int] = {}
 VIP_SUBSCRIBERS: List[str] = []
+STAFF: List[dict] = [
+    {"id": 1, "name": "Camille Laurent", "role": "Lead Beauty Advisor", "specialty": "Korean Skincare", "email": "camille@sephora-maison.com"},
+    {"id": 2, "name": "Julien Moreau", "role": "Fragrance Specialist", "specialty": "Haute Parfumerie", "email": "julien@sephora-maison.com"},
+]
+
+
+class ProductCreate(BaseModel):
+    brand: str
+    name: str
+    category: str
+    price: float
+    shade: str = "#D4AF7A"
+    desc: str = ""
+
+
+class StaffCreate(BaseModel):
+    name: str
+    role: str
+    specialty: str = ""
+    email: str = ""
 
 
 class BagItemRequest(BaseModel):
@@ -157,6 +177,62 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get("/")
 def serve_home():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.post("/api/products")
+def create_product(req: ProductCreate):
+    next_id = max((p["id"] for p in PRODUCTS), default=-1) + 1
+    new_prod = {
+        "id": next_id,
+        "brand": req.brand,
+        "name": req.name,
+        "category": req.category,
+        "price": req.price,
+        "shade": req.shade,
+        "shades": [req.shade],
+        "desc": req.desc or f"Curated {req.category.lower()} formulation by {req.brand}.",
+    }
+    PRODUCTS.append(new_prod)
+    return {"status": "created", "product": new_prod}
+
+
+@app.delete("/api/products/{product_id}")
+def delete_product(product_id: int):
+    global PRODUCTS
+    PRODUCTS = [p for p in PRODUCTS if p["id"] != product_id]
+    BAG.pop(product_id, None)
+    return {"status": "deleted"}
+
+
+@app.get("/api/staff")
+def list_staff():
+    return {"staff": STAFF}
+
+
+@app.post("/api/staff")
+def create_staff(req: StaffCreate):
+    next_id = max((s["id"] for s in STAFF), default=0) + 1
+    member = {
+        "id": next_id,
+        "name": req.name,
+        "role": req.role,
+        "specialty": req.specialty,
+        "email": req.email,
+    }
+    STAFF.append(member)
+    return {"status": "created", "member": member}
+
+
+@app.delete("/api/staff/{staff_id}")
+def delete_staff(staff_id: int):
+    global STAFF
+    STAFF = [s for s in STAFF if s["id"] != staff_id]
+    return {"status": "deleted"}
+
+
+@app.get("/admin")
+def serve_admin():
+    return FileResponse(STATIC_DIR / "admin.html")
 
 
 @app.get("/checkout")
