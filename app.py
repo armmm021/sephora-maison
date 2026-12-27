@@ -1,0 +1,123 @@
+"""FastAPI backend for Sephora Maison de Beauté."""
+
+from pathlib import Path
+from typing import Dict, List, Optional
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+app = FastAPI(title="Sephora Maison de Beauté API")
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+PRODUCTS = [
+    {"id": 0, "brand": "Saie", "name": "Glowy Super Gel", "category": "Makeup", "price": 28.0, "shade": "#E6C5B5", "shades": ["#E6C5B5", "#D4A38C", "#B87D64"], "desc": "Weightless water-based illuminator for an effortless glass-skin finish."},
+    {"id": 1, "brand": "Ultra Violette", "name": "Supreme Screen SPF 50+", "category": "Skincare", "price": 36.0, "shade": "#E8D5B7", "shades": ["#E8D5B7", "#DEC39B"], "desc": "Invisible daily UV protection powered by bemotrizinol."},
+    {"id": 2, "brand": "Charlotte Tilbury", "name": "Airbrush Setting Spray", "category": "Makeup", "price": 38.0, "shade": "#D9B8C0", "shades": ["#D9B8C0"], "desc": "Weightless 16-hour complexion lock with a soft-focus finish."},
+    {"id": 3, "brand": "Carolina Herrera", "name": "Good Girl Eau de Parfum", "category": "Fragrance", "price": 132.0, "shade": "#2B2433", "shades": ["#2B2433", "#6B2D3E"], "desc": "Sensual tuberose, jasmine sambac, and roasted tonka bean."},
+    {"id": 4, "brand": "K18 Biomimetic", "name": "Molecular Repair Mask", "category": "Hair", "price": 75.0, "shade": "#C8D6D8", "shades": ["#C8D6D8"], "desc": "Reverses hair damage at the molecular level in 4 minutes."},
+    {"id": 5, "brand": "Glow Recipe", "name": "Watermelon Niacinamide Dew", "category": "Skincare", "price": 35.0, "shade": "#E8B7BE", "shades": ["#E8B7BE"], "desc": "Hyaluronic & niacinamide serum for instant luminosity."},
+    {"id": 6, "brand": "NARS", "name": "Light Reflecting Foundation", "category": "Makeup", "price": 52.0, "shade": "#D4B89E", "shades": ["#F2DFCE", "#D4B89E", "#A67C5B", "#6E4B34"], "desc": "Skincare-infused foundation that blurs and illuminates."},
+    {"id": 7, "brand": "Kérastase", "name": "Première Repairing Bath", "category": "Hair", "price": 42.0, "shade": "#D2C8B8", "shades": ["#D2C8B8"], "desc": "Decalcifying shampoo that restores strength and mirror shine."},
+]
+
+# In-memory bag state
+BAG: Dict[int, int] = {}
+VIP_SUBSCRIBERS: List[str] = []
+
+
+class BagItemRequest(BaseModel):
+    product_id: int
+    delta: int = 1
+
+
+class NewsletterRequest(BaseModel):
+    email: str
+
+
+@app.get("/api/products")
+def list_products(category: Optional[str] = None, q: Optional[str] = None):
+    items = PRODUCTS
+    if category and category != "All":
+        items = [p for p in items if p["category"].lower() == category.lower()]
+    if q:
+        ql = q.lower()
+        items = [p for p in items if ql in p["name"].lower() or ql in p["brand"].lower()]
+    return {"products": items}
+
+
+@app.get("/api/bag")
+def get_bag():
+    items = []
+    subtotal = 0.0
+    for pid, qty in BAG.items():
+        prod = next((p for p in PRODUCTS if p["id"] == pid), None)
+        if prod and qty > 0:
+            items.append({**prod, "qty": qty})
+            subtotal += prod["price"] * qty
+    return {"items": items, "count": sum(BAG.values()), "subtotal": round(subtotal, 2)}
+
+
+@app.post("/api/bag")
+def update_bag(req: BagItemRequest):
+    prod = next((p for p in PRODUCTS if p["id"] == req.product_id), None)
+    if not prod:
+        raise HTTPException(status_code=404, detail="Product not found")
+    new_qty = BAG.get(req.product_id, 0) + req.delta
+    if new_qty <= 0:
+        BAG.pop(req.product_id, None)
+    else:
+        BAG[req.product_id] = new_qty
+    return get_bag()
+
+
+class CheckoutRequest(BaseModel):
+    full_name: str
+    email: str
+    address: str
+    city: str
+    promo_code: Optional[str] = None
+
+
+@app.post("/api/checkout")
+def checkout(req: Optional[CheckoutRequest] = None):
+    if not BAG:
+        raise HTTPException(status_code=400, detail="Bag is empty")
+    bag_data = get_bag()
+    subtotal = bag_data["subtotal"]
+    discount = round(subtotal * 0.20, 2) if (req and req.promo_code and req.promo_code.strip().upper() == "ENJOY20") else 0.0
+    total = round(subtotal - discount, 2)
+    items = bag_data["items"]
+    BAG.clear()
+    return {
+        "status": "confirmed",
+        "order_id": "SPH-2027-8841",
+        "subtotal": subtotal,
+        "discount": discount,
+        "total": total,
+        "items": items,
+        "message": "TEST Order confirmed. Thank you for shopping Sephora.",
+    }
+
+
+@app.post("/api/newsletter")
+def subscribe(req: NewsletterRequest):
+    if "@" not in req.email:
+        raise HTTPException(status_code=400, detail="Invalid email")
+    VIP_SUBSCRIBERS.append(req.email)
+    return {"status": "subscribed", "code": "ENJOY20"}
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/")
+def serve_home():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/checkout")
+def serve_checkout():
+    return FileResponse(STATIC_DIR / "checkout.html")

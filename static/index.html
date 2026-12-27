@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEPHORA — Maison de Beauté</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+    :root { --ease-couture: cubic-bezier(0.22, 1, 0.36, 1); }
+    body { font-family: 'Inter', sans-serif; background-color: #F9F7F4; color: #111111; overflow-x: hidden; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    .hero-slide { position: absolute; inset: 0; opacity: 0; transform: scale(1.03); transition: opacity 0.9s var(--ease-couture), transform 1.2s var(--ease-couture); pointer-events: none; }
+    .hero-slide.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease-couture), transform 0.8s var(--ease-couture); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .backdrop { opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease-couture); }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .panel-scale { transform: scale(0.96) translateY(12px); transition: transform 0.4s var(--ease-couture); }
+    .backdrop.open .panel-scale { transform: scale(1) translateY(0); }
+    .panel-drawer { transform: translateX(100%); transition: transform 0.45s var(--ease-couture); }
+    .backdrop.open .panel-drawer { transform: translateX(0); }
+
+    .couture-card:hover .couture-img { transform: translateY(-6px) scale(1.03); }
+    .couture-img { transition: transform 0.6s var(--ease-couture); }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#111111] selection:text-[#F9F7F4]">
+
+  <div class="bg-[#111111] text-[#F9F7F4] text-[11px] tracking-[0.22em] uppercase py-2 px-4 text-center">
+    Complimentary Same-Day Delivery on Dior &amp; 20% Off Sale with <button onclick="openVipModal()" class="underline underline-offset-4 text-[#D4AF7A] cursor-pointer">ENJOY20</button>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[#F9F7F4]/90 backdrop-blur-md border-b border-black/10">
+    <div class="max-w-[1400px] mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
+      <nav class="hidden md:flex items-center gap-8 text-[11px] uppercase tracking-[0.18em] text-black/70">
+        <a href="#lookbook" class="hover:text-black transition-colors">Editorial</a>
+        <a href="#collection" onclick="filterCategory('Makeup')" class="hover:text-black transition-colors">Makeup</a>
+        <a href="#collection" onclick="filterCategory('Skincare')" class="hover:text-black transition-colors">Skincare</a>
+        <a href="#collection" onclick="filterCategory('Fragrance')" class="hover:text-black transition-colors">Fragrance</a>
+      </nav>
+
+      <a href="#" class="font-editorial text-2xl sm:text-3xl tracking-[0.28em] font-medium text-[#111111]">SEPHORA</a>
+
+      <div class="flex items-center gap-5 text-[11px] uppercase tracking-[0.18em]">
+        <input id="search-input" type="text" placeholder="Search..." oninput="loadProducts()" class="hidden sm:block w-36 focus:w-48 transition-all bg-transparent border-b border-black/20 focus:border-black outline-none py-1 text-xs normal-case tracking-normal" />
+        <button onclick="openVipModal()" class="hidden sm:inline-block text-black/70 hover:text-black transition-colors cursor-pointer">VIP</button>
+        <button onclick="openBag()" class="flex items-center gap-2 font-medium hover:opacity-70 transition-opacity cursor-pointer">
+          <span>Bag</span>
+          <span id="bag-count" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#111111] text-[#F9F7F4] text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Slide Hero Carousel -->
+  <section class="relative h-[540px] sm:h-[640px] w-full overflow-hidden bg-[#141414] text-[#F9F7F4]">
+    <div class="hero-slide active bg-gradient-to-br from-[#1C1917] via-[#292320] to-[#111111]">
+      <div class="max-w-[1400px] mx-auto h-full px-6 sm:px-12 flex flex-col justify-center">
+        <p class="text-[11px] uppercase tracking-[0.3em] text-[#D4AF7A] mb-4">01 / Winter Couture</p>
+        <h1 class="font-editorial text-5xl sm:text-7xl lg:text-8xl font-normal leading-[0.98] max-w-3xl">The Art of <span class="italic">Luminous</span> Skin.</h1>
+        <p class="text-sm sm:text-base text-white/70 max-w-md mt-6 leading-relaxed font-light">Weightless Korean skincare and glass-skin illuminators curated for effortless radiance.</p>
+        <div class="mt-8 flex items-center gap-5">
+          <a href="#collection" class="px-8 py-3.5 bg-[#F9F7F4] text-[#111111] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-[#D4AF7A] transition-colors">Discover Now</a>
+          <button onclick="openQuickView(0)" class="text-[11px] uppercase tracking-[0.2em] underline underline-offset-8 text-white/80 hover:text-white cursor-pointer">View Saie Gel</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide bg-gradient-to-br from-[#231B1E] via-[#342429] to-[#141112]">
+      <div class="max-w-[1400px] mx-auto h-full px-6 sm:px-12 flex flex-col justify-center">
+        <p class="text-[11px] uppercase tracking-[0.3em] text-[#E5B9C4] mb-4">02 / Haute Parfumerie</p>
+        <h2 class="font-editorial text-5xl sm:text-7xl lg:text-8xl font-normal leading-[0.98] max-w-3xl">Scent as <span class="italic">Signature</span>.</h2>
+        <p class="text-sm sm:text-base text-white/70 max-w-md mt-6 leading-relaxed font-light">Earn 4X Beauty Insider points on Carolina Herrera and receive 3 complimentary fragrance vials.</p>
+        <div class="mt-8"><a href="#collection" onclick="filterCategory('Fragrance')" class="px-8 py-3.5 bg-[#F9F7F4] text-[#111111] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-[#E5B9C4] transition-colors">Explore Fragrance</a></div>
+      </div>
+    </div>
+    <div class="hero-slide bg-gradient-to-br from-[#181E20] via-[#222B2E] to-[#101314]">
+      <div class="max-w-[1400px] mx-auto h-full px-6 sm:px-12 flex flex-col justify-center">
+        <p class="text-[11px] uppercase tracking-[0.3em] text-[#A8C6CC] mb-4">03 / Molecular Repair</p>
+        <h2 class="font-editorial text-5xl sm:text-7xl lg:text-8xl font-normal leading-[0.98] max-w-3xl">Silk, <span class="italic">Restored</span>.</h2>
+        <p class="text-sm sm:text-base text-white/70 max-w-md mt-6 leading-relaxed font-light">Clinical-grade hair rituals from K18 Biomimetic &amp; Kérastase Première.</p>
+        <div class="mt-8"><a href="#collection" onclick="filterCategory('Hair')" class="px-8 py-3.5 bg-[#F9F7F4] text-[#111111] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-[#A8C6CC] transition-colors">Shop Hair Care</a></div>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-6 sm:left-12 right-6 sm:right-12 max-w-[1400px] mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="goToSlide(0)" class="hero-dot w-8 h-[2px] bg-white transition-all cursor-pointer"></button>
+        <button onclick="goToSlide(1)" class="hero-dot w-8 h-[2px] bg-white/30 transition-all cursor-pointer"></button>
+        <button onclick="goToSlide(2)" class="hero-dot w-8 h-[2px] bg-white/30 transition-all cursor-pointer"></button>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="prevSlide()" class="w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-sm hover:bg-white hover:text-black transition-all cursor-pointer">←</button>
+        <button onclick="nextSlide()" class="w-10 h-10 rounded-full border border-white/25 flex items-center justify-center text-sm hover:bg-white hover:text-black transition-all cursor-pointer">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Horizontal Lookbook -->
+  <section id="lookbook" class="max-w-[1400px] mx-auto px-6 sm:px-10 py-16 sm:py-24 border-b border-black/10">
+    <div class="flex items-end justify-between mb-10 reveal">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.25em] text-black/50 mb-2">Curated Edits</p>
+        <h2 class="font-editorial text-3xl sm:text-5xl font-normal">The Seasonal Lookbook</h2>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="scrollLookbook(-340)" class="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer">←</button>
+        <button onclick="scrollLookbook(340)" class="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center hover:bg-black hover:text-white transition-all cursor-pointer">→</button>
+      </div>
+    </div>
+    <div id="lookbook-track" class="flex gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth pb-2">
+      <div onclick="filterCategory('Skincare'); document.getElementById('collection').scrollIntoView();" class="min-w-[280px] sm:min-w-[340px] snap-start bg-[#EFEAE2] p-8 flex flex-col justify-between h-[360px] cursor-pointer group hover:bg-[#E7E0D5] transition-colors">
+        <span class="text-[10px] uppercase tracking-[0.25em] text-black/50">Edit 01</span>
+        <div><h3 class="font-editorial text-3xl mb-2 group-hover:translate-x-1 transition-transform">Korean Glass Skin</h3><p class="text-xs text-black/60 leading-relaxed">Barrier-first hydration &amp; dewy niacinamide serums.</p></div>
+      </div>
+      <div onclick="filterCategory('Makeup'); document.getElementById('collection').scrollIntoView();" class="min-w-[280px] sm:min-w-[340px] snap-start bg-[#E8DFDF] p-8 flex flex-col justify-between h-[360px] cursor-pointer group hover:bg-[#DFD2D2] transition-colors">
+        <span class="text-[10px] uppercase tracking-[0.25em] text-black/50">Edit 02</span>
+        <div><h3 class="font-editorial text-3xl mb-2 group-hover:translate-x-1 transition-transform">Velvet Complexion</h3><p class="text-xs text-black/60 leading-relaxed">Soft-matte setting sprays &amp; light-reflecting foundations.</p></div>
+      </div>
+      <div onclick="filterCategory('Fragrance'); document.getElementById('collection').scrollIntoView();" class="min-w-[280px] sm:min-w-[340px] snap-start bg-[#E3DFE8] p-8 flex flex-col justify-between h-[360px] cursor-pointer group hover:bg-[#D7D1DF] transition-colors">
+        <span class="text-[10px] uppercase tracking-[0.25em] text-black/50">Edit 03</span>
+        <div><h3 class="font-editorial text-3xl mb-2 group-hover:translate-x-1 transition-transform">Nocturne Florals</h3><p class="text-xs text-black/60 leading-relaxed">Intoxicating tuberose, jasmine, and warm tonka notes.</p></div>
+      </div>
+      <div onclick="filterCategory('Hair'); document.getElementById('collection').scrollIntoView();" class="min-w-[280px] sm:min-w-[340px] snap-start bg-[#DCE3E4] p-8 flex flex-col justify-between h-[360px] cursor-pointer group hover:bg-[#CFD9DB] transition-colors">
+        <span class="text-[10px] uppercase tracking-[0.25em] text-black/50">Edit 04</span>
+        <div><h3 class="font-editorial text-3xl mb-2 group-hover:translate-x-1 transition-transform">Atelier Hair</h3><p class="text-xs text-black/60 leading-relaxed">Molecular repair masks &amp; decalcifying rituals.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Collection -->
+  <section id="collection" class="max-w-[1400px] mx-auto px-6 sm:px-10 py-16 sm:py-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12 reveal">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.25em] text-black/50 mb-2">Maison Selection</p>
+        <h2 class="font-editorial text-3xl sm:text-5xl font-normal">Iconic Formulations</h2>
+      </div>
+      <div class="flex flex-wrap gap-6 text-[11px] uppercase tracking-[0.18em] border-b border-black/10 pb-2">
+        <button onclick="filterCategory('All')" class="cat-tab text-black font-semibold border-b-2 border-black pb-2 -mb-[9px] cursor-pointer">All</button>
+        <button onclick="filterCategory('Makeup')" class="cat-tab text-black/50 hover:text-black pb-2 -mb-[9px] cursor-pointer">Makeup</button>
+        <button onclick="filterCategory('Skincare')" class="cat-tab text-black/50 hover:text-black pb-2 -mb-[9px] cursor-pointer">Skincare</button>
+        <button onclick="filterCategory('Fragrance')" class="cat-tab text-black/50 hover:text-black pb-2 -mb-[9px] cursor-pointer">Fragrance</button>
+        <button onclick="filterCategory('Hair')" class="cat-tab text-black/50 hover:text-black pb-2 -mb-[9px] cursor-pointer">Hair</button>
+      </div>
+    </div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12"></div>
+  </section>
+
+  <footer class="border-t border-black/10 py-12 text-center">
+    <p class="font-editorial text-2xl tracking-[0.28em] mb-2">SEPHORA</p>
+    <p class="text-[11px] uppercase tracking-[0.2em] text-black/50">Maison de Beauté • Powered by Python FastAPI</p>
+  </footer>
+
+  <!-- Quick-View Modal -->
+  <div id="quick-view-modal" class="backdrop fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQuickView()">
+    <div class="panel-scale bg-[#F9F7F4] max-w-xl w-full p-8 sm:p-10 relative shadow-2xl border border-black/10">
+      <button onclick="closeQuickView()" class="absolute top-6 right-6 text-sm text-black/60 hover:text-black cursor-pointer">✕</button>
+      <div id="quick-view-content"></div>
+    </div>
+  </div>
+
+  <!-- VIP Modal -->
+  <div id="vip-modal" class="backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeVipModal()">
+    <div class="panel-scale bg-[#111111] text-[#F9F7F4] max-w-md w-full p-10 text-center relative border border-[#D4AF7A]/30">
+      <button onclick="closeVipModal()" class="absolute top-6 right-6 text-sm text-white/60 hover:text-white cursor-pointer">✕</button>
+      <p class="text-[10px] uppercase tracking-[0.3em] text-[#D4AF7A] mb-3">Beauty Insider</p>
+      <h3 class="font-editorial text-4xl font-normal mb-3">20% Off Sale</h3>
+      <p class="text-xs text-white/70 leading-relaxed mb-6">Enter your email to unlock your VIP code <span class="text-[#D4AF7A]">ENJOY20</span>.</p>
+      <form onsubmit="subscribeVip(event)" class="space-y-3">
+        <input id="vip-email" type="email" required placeholder="you@example.com" class="w-full px-4 py-3 bg-white/10 border border-white/20 text-xs text-white placeholder-white/40 outline-none focus:border-[#D4AF7A]" />
+        <button type="submit" class="w-full py-3.5 bg-[#F9F7F4] text-[#111111] text-[11px] uppercase tracking-[0.2em] font-medium hover:bg-[#D4AF7A] transition-colors cursor-pointer">Unlock 20% Off</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-Over Bag Drawer -->
+  <div id="bag-drawer" class="backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex justify-end" onclick="if(event.target===this) closeBag()">
+    <div class="panel-drawer bg-[#F9F7F4] w-full max-w-md h-full p-8 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-black/10">
+          <h3 class="font-editorial text-2xl">Shopping Bag</h3>
+          <button onclick="closeBag()" class="text-sm text-black/60 hover:text-black cursor-pointer">✕</button>
+        </div>
+        <div id="bag-items" class="py-6 space-y-4 max-h-[62vh] overflow-y-auto"></div>
+      </div>
+      <div class="pt-5 border-t border-black/10 space-y-4">
+        <div class="flex justify-between text-sm"><span class="text-black/60">Subtotal</span><span id="bag-subtotal" class="font-medium">$0.00</span></div>
+        <button onclick="checkout()" class="w-full py-4 bg-[#111111] text-[#F9F7F4] text-[11px] uppercase tracking-[0.22em] font-medium hover:bg-[#D4AF7A] hover:text-[#111111] transition-colors cursor-pointer">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Luxury TEST Checkout View -->
+  <div id="checkout-overlay" class="backdrop fixed inset-0 z-50 bg-[#F9F7F4] overflow-y-auto">
+    <div class="bg-[#111111] text-[#F9F7F4] text-[11px] tracking-[0.22em] uppercase py-2 px-4 text-center">
+      TEST CHECKOUT MODE — No real payment is processed
+    </div>
+    <header class="border-b border-black/10 bg-[#F9F7F4]">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <button onclick="closeCheckoutView()" class="text-[11px] uppercase tracking-[0.18em] text-black/60 hover:text-black cursor-pointer">← Back to Store</button>
+        <span class="font-editorial text-2xl tracking-[0.28em]">SEPHORA</span>
+        <span class="text-[10px] uppercase tracking-[0.2em] px-3 py-1 border border-[#D4AF7A] text-[#9A7B4F]">Test Mode</span>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full px-6 py-12">
+      <div id="checkout-form-view" class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-7 space-y-8">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.25em] text-black/50 mb-1">Step 01</p>
+            <h2 class="font-editorial text-4xl font-normal">Express Test Checkout</h2>
+          </div>
+          <form onsubmit="submitOrder(event)" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-black/60 mb-2">Full Name</label>
+                <input id="co_name" type="text" required value="Camille Laurent" class="w-full px-4 py-3 bg-white border border-black/15 text-sm outline-none focus:border-black" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-black/60 mb-2">Email</label>
+                <input id="co_email" type="email" required value="camille@example.com" class="w-full px-4 py-3 bg-white border border-black/15 text-sm outline-none focus:border-black" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-black/60 mb-2">Shipping Address</label>
+                <input id="co_address" type="text" required value="742 Madison Avenue" class="w-full px-4 py-3 bg-white border border-black/15 text-sm outline-none focus:border-black" />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-black/60 mb-2">City</label>
+                <input id="co_city" type="text" required value="New York, NY" class="w-full px-4 py-3 bg-white border border-black/15 text-sm outline-none focus:border-black" />
+              </div>
+            </div>
+            <div class="p-5 bg-[#EFEAE2] border border-black/10 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-[0.2em] font-medium">Test Payment Card</span>
+                <span class="text-[10px] uppercase tracking-widest text-black/50">Simulated</span>
+              </div>
+              <input type="text" readonly value="•••• •••• •••• 4242   |   12/28   |   123" class="w-full px-4 py-2.5 bg-white/80 border border-black/10 text-xs font-mono text-black/70 outline-none" />
+            </div>
+            <button type="submit" class="w-full py-4 bg-[#111111] text-[#F9F7F4] text-[11px] uppercase tracking-[0.24em] font-medium hover:bg-[#D4AF7A] hover:text-[#111111] transition-colors cursor-pointer">
+              Place Test Order
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white border border-black/10 p-8 space-y-6">
+            <h3 class="font-editorial text-2xl border-b border-black/10 pb-4">Order Summary</h3>
+            <div id="co-summary-items" class="space-y-4 max-h-72 overflow-y-auto"></div>
+            <div class="flex gap-2 pt-2">
+              <input id="co_promo" type="text" placeholder="Promo code (try ENJOY20)" class="flex-1 px-3 py-2.5 border border-black/15 text-xs outline-none focus:border-black" />
+              <button type="button" onclick="applyCoPromo()" class="px-5 py-2.5 bg-[#111111] text-[#F9F7F4] text-[10px] uppercase tracking-[0.2em] cursor-pointer">Apply</button>
+            </div>
+            <div class="border-t border-black/10 pt-4 space-y-2 text-sm">
+              <div class="flex justify-between text-black/60"><span>Subtotal</span><span id="co-subtotal">$0.00</span></div>
+              <div id="co-discount-row" class="hidden flex justify-between text-[#9A7B4F]"><span>VIP Discount (20%)</span><span id="co-discount">-$0.00</span></div>
+              <div class="flex justify-between text-black/60"><span>Shipping</span><span>Complimentary</span></div>
+              <div class="flex justify-between font-semibold text-base pt-2 border-t border-black/10"><span>Total</span><span id="co-total">$0.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="co-receipt-view" class="hidden max-w-xl mx-auto text-center py-12 space-y-6">
+        <p class="text-[11px] uppercase tracking-[0.3em] text-[#9A7B4F]">Order Confirmed</p>
+        <h2 class="font-editorial text-5xl font-normal">Thank You.</h2>
+        <p class="text-sm text-black/70">Your test order <span id="co-receipt-id" class="font-mono font-semibold text-black"></span> has been placed.</p>
+        <div id="co-receipt-details" class="bg-white border border-black/10 p-6 text-left text-xs space-y-2"></div>
+        <button onclick="closeCheckoutView()" class="px-8 py-3.5 bg-[#111111] text-[#F9F7F4] text-[11px] uppercase tracking-[0.2em] hover:bg-[#D4AF7A] hover:text-[#111111] transition-colors cursor-pointer">
+          Continue Shopping
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#111111] text-[#F9F7F4] px-6 py-3 text-[11px] uppercase tracking-[0.2em] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".hero-slide");
+    const dots = document.querySelectorAll(".hero-dot");
+    function goToSlide(idx) {
+      slides[currentSlide].classList.remove("active");
+      dots[currentSlide].classList.replace("bg-white", "bg-white/30");
+      currentSlide = (idx + slides.length) % slides.length;
+      slides[currentSlide].classList.add("active");
+      dots[currentSlide].classList.replace("bg-white/30", "bg-white");
+    }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+    setInterval(nextSlide, 6000);
+    function scrollLookbook(px) { document.getElementById("lookbook-track").scrollBy({ left: px, behavior: "smooth" }); }
+
+    let currentFilter = "All";
+    let cachedProducts = [];
+
+    function bottleSVG(color) {
+      return `<svg viewBox="0 0 120 160" class="w-24 h-32 couture-img drop-shadow-md"><rect x="46" y="14" width="28" height="22" rx="2" fill="#111111"/><rect x="50" y="36" width="20" height="10" fill="#D4AF7A"/><rect x="30" y="46" width="60" height="96" rx="8" fill="${color}" fill-opacity="0.92" stroke="#111111" stroke-opacity="0.12" stroke-width="1.5"/><rect x="38" y="64" width="44" height="52" rx="2" fill="#F9F7F4" fill-opacity="0.88"/><line x1="46" y1="84" x2="74" y2="84" stroke="#111111" stroke-width="1" stroke-opacity="0.4"/><line x1="50" y1="94" x2="70" y2="94" stroke="#111111" stroke-width="1" stroke-opacity="0.25"/></svg>`;
+    }
+
+    async function loadProducts() {
+      const q = document.getElementById("search-input")?.value || "";
+      const res = await fetch(`/api/products?category=${encodeURIComponent(currentFilter)}&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      cachedProducts = data.products;
+      document.getElementById("product-grid").innerHTML = cachedProducts.map(p => `
+        <div class="couture-card group">
+          <div onclick="openQuickView(${p.id})" class="bg-[#F1EDE6] aspect-[3/4] flex items-center justify-center relative cursor-pointer overflow-hidden mb-4">
+            ${bottleSVG(p.shade)}
+            <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 absolute bottom-4 px-5 py-2 bg-[#111111] text-[#F9F7F4] text-[10px] uppercase tracking-[0.2em]">Quick View</span>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <div><p class="text-[10px] uppercase tracking-[0.2em] text-black/50">${p.brand}</p><h3 class="font-editorial text-xl mt-0.5">${p.name}</h3></div>
+            <span class="text-sm font-medium">$${p.price}</span>
+          </div>
+          <button onclick="updateBag(${p.id}, 1)" class="mt-3 text-[10px] uppercase tracking-[0.2em] text-black/70 hover:text-black underline underline-offset-4 cursor-pointer">+ Add to Bag</button>
+        </div>
+      `).join("");
+    }
+
+    function filterCategory(cat) {
+      currentFilter = cat;
+      document.querySelectorAll(".cat-tab").forEach(tab => {
+        tab.className = tab.textContent.trim() === cat
+          ? "cat-tab text-black font-semibold border-b-2 border-black pb-2 -mb-[9px] cursor-pointer"
+          : "cat-tab text-black/50 hover:text-black pb-2 -mb-[9px] cursor-pointer";
+      });
+      loadProducts();
+    }
+
+    function openQuickView(id) {
+      const p = cachedProducts.find(x => x.id === id);
+      if (!p) return;
+      const swatches = p.shades.map((s, i) => `<button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('ring-2','ring-black')); this.classList.add('ring-2','ring-black');" class="w-6 h-6 rounded-full border border-black/15 ${i===0?'ring-2 ring-black':''} cursor-pointer" style="background:${s}"></button>`).join("");
+      document.getElementById("quick-view-content").innerHTML = `
+        <div class="bg-[#F1EDE6] py-8 flex justify-center mb-6">${bottleSVG(p.shade)}</div>
+        <p class="text-[10px] uppercase tracking-[0.25em] text-black/50">${p.brand} • ${p.category}</p>
+        <h3 class="font-editorial text-3xl mt-1 mb-2">${p.name}</h3>
+        <p class="text-xs text-black/70 leading-relaxed mb-5">${p.desc}</p>
+        <div class="flex items-center gap-3 mb-6"><span class="text-[10px] uppercase tracking-[0.2em] text-black/50">Shade</span><div class="flex gap-2">${swatches}</div></div>
+        <div class="flex items-center justify-between pt-4 border-t border-black/10">
+          <span class="text-lg font-medium">$${p.price.toFixed(2)}</span>
+          <button onclick="updateBag(${p.id}, 1); closeQuickView();" class="px-8 py-3 bg-[#111111] text-[#F9F7F4] text-[11px] uppercase tracking-[0.2em] hover:bg-[#D4AF7A] hover:text-[#111111] transition-colors cursor-pointer">Add to Bag</button>
+        </div>
+      `;
+      document.getElementById("quick-view-modal").classList.add("open");
+    }
+
+    function closeQuickView() { document.getElementById("quick-view-modal").classList.remove("open"); }
+    function openVipModal() { document.getElementById("vip-modal").classList.add("open"); }
+    function closeVipModal() { document.getElementById("vip-modal").classList.remove("open"); }
+    function openBag() { document.getElementById("bag-drawer").classList.add("open"); }
+    function closeBag() { document.getElementById("bag-drawer").classList.remove("open"); }
+
+    async function refreshBag() {
+      const res = await fetch("/api/bag");
+      renderBag(await res.json());
+    }
+
+    async function updateBag(productId, delta) {
+      const res = await fetch("/api/bag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: productId, delta })
+      });
+      renderBag(await res.json());
+      if (delta > 0) showToast("Added to Bag");
+    }
+
+    function renderBag(data) {
+      document.getElementById("bag-count").textContent = data.count;
+      document.getElementById("bag-subtotal").textContent = `$${data.subtotal.toFixed(2)}`;
+      const el = document.getElementById("bag-items");
+      if (!data.items.length) {
+        el.innerHTML = `<p class="text-xs text-black/50 text-center py-12 uppercase tracking-widest">Your bag is empty</p>`;
+        return;
+      }
+      el.innerHTML = data.items.map(i => `
+        <div class="flex items-center justify-between gap-4 py-3 border-b border-black/10">
+          <div><p class="text-[10px] uppercase tracking-[0.18em] text-black/50">${i.brand}</p><p class="font-editorial text-lg">${i.name}</p><p class="text-xs text-black/70">$${(i.price * i.qty).toFixed(2)}</p></div>
+          <div class="flex items-center gap-3">
+            <button onclick="updateBag(${i.id}, -1)" class="w-6 h-6 border border-black/20 text-xs cursor-pointer">-</button>
+            <span class="text-xs">${i.qty}</span>
+            <button onclick="updateBag(${i.id}, 1)" class="w-6 h-6 border border-black/20 text-xs cursor-pointer">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    let coSubtotal = 0;
+    let coPromoApplied = false;
+
+    async function checkout() {
+      const res = await fetch("/api/bag");
+      const data = await res.json();
+      if (!data.items.length) return showToast("Your bag is empty");
+
+      coSubtotal = data.subtotal;
+      coPromoApplied = false;
+      document.getElementById("co_promo").value = "";
+      document.getElementById("co-summary-items").innerHTML = data.items.map(i => `
+        <div class="flex justify-between text-sm">
+          <div><p class="font-medium">${i.name}</p><p class="text-[11px] text-black/50">${i.brand} × ${i.qty}</p></div>
+          <span>$${(i.price * i.qty).toFixed(2)}</span>
+        </div>
+      `).join("");
+      updateCoTotals();
+
+      document.getElementById("checkout-form-view").classList.remove("hidden");
+      document.getElementById("co-receipt-view").classList.add("hidden");
+      closeBag();
+      document.getElementById("checkout-overlay").classList.add("open");
+    }
+
+    function closeCheckoutView() {
+      document.getElementById("checkout-overlay").classList.remove("open");
+    }
+
+    function applyCoPromo() {
+      coPromoApplied = (document.getElementById("co_promo").value.trim().toUpperCase() === "ENJOY20");
+      updateCoTotals();
+    }
+
+    function updateCoTotals() {
+      const discount = coPromoApplied ? +(coSubtotal * 0.20).toFixed(2) : 0;
+      const total = +(coSubtotal - discount).toFixed(2);
+      document.getElementById("co-subtotal").textContent = `$${coSubtotal.toFixed(2)}`;
+      document.getElementById("co-discount").textContent = `-$${discount.toFixed(2)}`;
+      document.getElementById("co-discount-row").classList.toggle("hidden", !coPromoApplied);
+      document.getElementById("co-total").textContent = `$${total.toFixed(2)}`;
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: document.getElementById("co_name").value,
+          email: document.getElementById("co_email").value,
+          address: document.getElementById("co_address").value,
+          city: document.getElementById("co_city").value,
+          promo_code: document.getElementById("co_promo").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.detail || "Bag is empty");
+
+      await refreshBag();
+      document.getElementById("checkout-form-view").classList.add("hidden");
+      document.getElementById("co-receipt-view").classList.remove("hidden");
+      document.getElementById("co-receipt-id").textContent = data.order_id;
+      document.getElementById("co-receipt-details").innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>$${data.subtotal.toFixed(2)}</span></div>
+        <div class="flex justify-between text-[#9A7B4F]"><span>Discount</span><span>-$${data.discount.toFixed(2)}</span></div>
+        <div class="flex justify-between font-semibold pt-2 border-t border-black/10"><span>Total Paid (TEST)</span><span>$${data.total.toFixed(2)}</span></div>
+      `;
+    }
+
+    async function subscribeVip(e) {
+      e.preventDefault();
+      const email = document.getElementById("vip-email").value;
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      if (res.ok) {
+        closeVipModal();
+        showToast("VIP Unlocked — Use Code ENJOY20");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      setTimeout(() => t.classList.add("opacity-0"), 2400);
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    loadProducts();
+    refreshBag();
+  </script>
+</body>
+</html>
