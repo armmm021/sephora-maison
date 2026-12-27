@@ -1,5 +1,8 @@
 """FastAPI backend for Sephora Maison de Beauté."""
 
+import os
+import smtplib
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Dict, List, Optional
 from fastapi import FastAPI, HTTPException
@@ -81,6 +84,34 @@ class CheckoutRequest(BaseModel):
     promo_code: Optional[str] = None
 
 
+def send_confirmation_email(to_email: str, full_name: str, order_id: str, total: float, items: list) -> bool:
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER")
+    smtp_pass = os.getenv("SMTP_PASS")
+    if not smtp_user or not smtp_pass:
+        return False
+
+    lines = [f"- {i['brand']} {i['name']} x{i['qty']} (${i['price'] * i['qty']:.2f})" for i in items]
+    body = (
+        f"Bonjour {full_name},\n\n"
+        f"Thank you for shopping at SEPHORA Maison de Beauté.\n"
+        f"Order ID: {order_id}\n\n"
+        f"Items:\n" + "\n".join(lines) + f"\n\nTotal Paid (TEST): ${total:.2f}\n"
+    )
+    msg = EmailMessage()
+    msg["Subject"] = f"SEPHORA Order Confirmation — {order_id}"
+    msg["From"] = os.getenv("FROM_EMAIL", smtp_user)
+    msg["To"] = to_email
+    msg.set_content(body)
+
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+        server.starttls()
+        server.login(smtp_user, smtp_pass)
+        server.send_message(msg)
+    return True
+
+
 @app.post("/api/checkout")
 def checkout(req: Optional[CheckoutRequest] = None):
     if not BAG:
@@ -90,14 +121,24 @@ def checkout(req: Optional[CheckoutRequest] = None):
     discount = round(subtotal * 0.20, 2) if (req and req.promo_code and req.promo_code.strip().upper() == "ENJOY20") else 0.0
     total = round(subtotal - discount, 2)
     items = bag_data["items"]
+    order_id = "SPH-2027-8841"
     BAG.clear()
+
+    email_sent = False
+    if req and req.email:
+        try:
+            email_sent = send_confirmation_email(req.email, req.full_name, order_id, total, items)
+        except Exception:
+            email_sent = False
+
     return {
         "status": "confirmed",
-        "order_id": "SPH-2027-8841",
+        "order_id": order_id,
         "subtotal": subtotal,
         "discount": discount,
         "total": total,
         "items": items,
+        "email_sent": email_sent,
         "message": "TEST Order confirmed. Thank you for shopping Sephora.",
     }
 
